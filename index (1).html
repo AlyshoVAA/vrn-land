@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Инвестиционный каталог земли • Воронеж и область</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-elevated: #19253f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(197, 160, 89, 0.35);
+      --text: #f8fafc;
+      --text-secondary: #94a3b8;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+      line-height: 1.45;
+    }
+
+    /* Шапка */
+    .hero-header {
+      background: radial-gradient(circle at top right, #1e293b 0%, #0b1120 75%);
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-accent);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .brand-phone {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .tab {
+      padding: 8px 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #d4af37 0%, #b48a28 100%);
+      color: #0b1120;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    select {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    /* Блок Яндекс Карты */
+    .map-wrapper {
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #map {
+      height: 300px;
+      width: 100%;
+      background: #131c31;
+      transition: height 0.25s ease;
+    }
+
+    .map-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .container {
+      padding: 14px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    /* Панель статуса и кнопка сброса выбранного участка */
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      min-height: 32px;
+    }
+
+    .stats {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .reset-selection-btn {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-accent);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .reset-selection-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Карточка объекта */
+    .slide-card {
+      background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .slide-card.selected-focus {
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14), 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .slide-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .badge.seg-izhs {
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .badge.seg-comm {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-accent);
+    }
+
+    .badge.dist {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .badge.booked {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .lot-code {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    /* KPI-плашки */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .kpi-value.price {
+      color: var(--gold);
+    }
+
+    .kpi-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    /* Характеристики */
+    .specs {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .spec-item {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .spec-key {
+      color: var(--text-secondary);
+      font-weight: 600;
+      min-width: 72px;
+      flex-shrink: 0;
+    }
+
+    .spec-val {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    /* Кнопки действий */
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-map {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+
+    .btn-map.active-pin {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--border-accent);
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, #d4af37 0%, #b48a28 100%);
+      color: #0b1120;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero-header">
+  <div class="brand-row">
+    <span class="brand-tag">Земельный банк • Воронеж</span>
+    <a class="brand-phone" href="tel:+79103469780">+7 (910) 346-97-80</a>
+  </div>
+  <h1>Каталог инвестиционных и жилых участков</h1>
+  <div class="tabs">
+    <button class="tab active" data-seg="all">Все объекты</button>
+    <button class="tab" data-seg="izhs">Под дом (ИЖС)</button>
+    <button class="tab" data-seg="commercial">Коммерция / Земля</button>
+  </div>
+  <div class="filter-row">
+    <select id="districtFilter">
+      <option value="all">Все районы и направления</option>
+    </select>
+  </div>
+</header>
+
+<div class="map-wrapper">
+  <div id="map"></div>
+  <div class="map-badge" id="mapBadge">Нажмите на метку или «На карте»</div>
+</div>
+
+<div class="container" id="catalogContainer">
+  <div class="stats-bar" id="statsBar">
+    <div class="stats" id="stats">Загрузка объектов...</div>
+  </div>
+  <div id="list"></div>
+</div>
+
+<script>
+  // === НАСТРОЙКИ ===
+  const YANDEX_API_KEY = "89dea4b3-a9b1-4a4a-8edb-5e6e1de2bd5f";
+  const SHEET_ID = "1OtJrrUzmKZKJ9DisTwVehjFON8q8v2hBo-dlznbUJmE";
+  const SHEET_NAME = "lots";
+  const APPS_SCRIPT_URL = "ВСТАВЬ_СЮДА_URL_ВЕБ_ПРИЛОЖЕНИЯ_ИЗ_APPS_SCRIPT";
+  const MANAGER_USERNAME = "alexanderalyshov";
+  // =================
+
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor("#0b1120");
+    if (tg.setBackgroundColor) tg.setBackgroundColor("#0b1120");
+  }
+
+  let ymap = null;
+  let geoCollection = null;
+  let placemarksById = {};
+  let allLots = [];
+  let activeSegment = "all";
+  let activeDistrict = "all";
+  let selectedLotId = null; // ID выбранного объекта (для режима фокуса)
+
+  function initYandexMaps() {
+    return new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = `https://api-maps.yandex.ru/2.1/?apikey=${YANDEX_API_KEY}&lang=ru_RU`;
+      script.onload = () => {
+        ymaps.ready(() => {
+          ymap = new ymaps.Map("map", {
+            center: [51.6683, 39.1919],
+            zoom: 10,
+            controls: ["zoomControl", "typeSelector", "fullscreenControl"]
+          });
+          geoCollection = new ymaps.GeoObjectCollection();
+          ymap.geoObjects.add(geoCollection);
+          resolve();
+        });
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function loadLots() {
+    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+    try {
+      const res = await fetch(url);
+      const text = await res.text();
+      const json = JSON.parse(text.substring(47, text.length - 2));
+      const cols = json.table.cols.map(c => c.label.trim());
+
+      allLots = json.table.rows.map(r => {
+        const obj = {};
+        r.c.forEach((cell, i) => {
+          obj[cols[i]] = cell ? (cell.v ?? "") : "";
+        });
+        return obj;
+      }).filter(item => item.id && item.status !== "sold");
+
+      populateDistricts();
+      render();
+    } catch (e) {
+      document.getElementById("stats").innerText = "Ошибка загрузки базы. Проверьте доступ к таблице.";
+      console.error(e);
+    }
+  }
+
+  function populateDistricts() {
+    const select = document.getElementById("districtFilter");
+    const districts = [...new Set(allLots.map(l => l.district).filter(Boolean))];
+    districts.forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.innerText = d;
+      select.appendChild(opt);
+    });
+  }
+
+  function formatPrice(val) {
+    const num = Number(val);
+    if (!num) return "По запросу";
+    if (num >= 1000000) return (num / 1000000).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " млн ₽";
+    return num.toLocaleString("ru-RU") + " ₽";
+  }
+
+  function formatUnitPrice(priceVal, areaVal) {
+    const price = Number(priceVal);
+    const area = Number(areaVal);
+    if (!price || !area) return "";
+    if (area >= 100) {
+      const perHa = price / (area / 100);
+      return (perHa / 1000000).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " млн ₽ / га";
+    }
+    const perSot = Math.round(price / area);
+    return perSot.toLocaleString("ru-RU") + " ₽ / сотка";
+  }
+
+  function formatArea(val) {
+    const num = Number(val);
+    if (!num) return { main: "Уточняется", sub: "" };
+    if (num >= 100) {
+      return {
+        main: (num / 100).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " га",
+        sub: num.toLocaleString("ru-RU") + " соток"
+      };
+    }
+    return {
+      main: num.toLocaleString("ru-RU") + " сот.",
+      sub: ""
+    };
+  }
+
+  async function requestPresentation(lot, btnEl) {
+    const user = tg?.initDataUnsafe?.user;
+
+    if (tg && user && APPS_SCRIPT_URL.startsWith("https://")) {
+      const oldText = btnEl.innerText;
+      btnEl.disabled = true;
+      btnEl.innerText = "Отправляем PDF...";
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "send_pdf",
+            user_id: user.id,
+            username: user.username || "",
+            first_name: user.first_name || "",
+            lot_id: lot.id,
+            lot_title: lot.title
+          })
+        });
+        tg.showAlert("Презентация отправлена вам в чат с ботом!", () => {
+          tg.close();
+        });
+      } catch (e) {
+        tg.showAlert("Не удалось отправить файл. Попробуйте еще раз.");
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerText = oldText;
+      }
+      return;
+    }
+
+    if (lot.pdf_link) {
+      window.open(lot.pdf_link, "_blank");
+    } else {
+      const msg = encodeURIComponent(`Здравствуйте! Интересует объект [${lot.id}]: ${lot.title}. Хочу получить презентацию.`);
+      window.open(`https://t.me/${MANAGER_USERNAME}?text=${msg}`, "_blank");
+    }
+  }
+
+  // Выбор одного участка (работает и при клике "На карте", и при клике по метке на самой карте)
+  function selectSingleLot(lotId, fromMapClick = false) {
+    selectedLotId = lotId;
+    const lot = allLots.find(l => l.id === lotId);
+    render();
+
+    if (lot && lot.center_coords && String(lot.center_coords).includes(",") && ymap) {
+      const [lat, lng] = String(lot.center_coords).split(",").map(s => parseFloat(s.trim()));
+      if (!isNaN(lat) && !isNaN(lng)) {
+        ymap.setCenter([lat, lng], 15, { duration: 350 });
+        if (placemarksById[lotId]) {
+          placemarksById[lotId].balloon.open();
+        }
+      }
+    }
+
+    // Если нажали на точку на карте — плавно прокручиваем вниз к появившейся под картой карточке
+    // Если нажали кнопку "На карте" в списке — поднимаем к карте (карточка уже прямо под ней!)
+    if (fromMapClick) {
+      document.getElementById("catalogContainer").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  // Сброс фокуса — возврат ко всем объектам
+  function clearSelection() {
+    selectedLotId = null;
+    if (ymap) {
+      ymap.balloon.close();
+    }
+    render();
+  }
+
+  function render() {
+    // Базовая фильтрация по вкладкам и району
+    const baseFiltered = allLots.filter(l => {
+      const segOk = activeSegment === "all" || l.segment === activeSegment;
+      const distOk = activeDistrict === "all" || l.district === activeDistrict;
+      return segOk && distOk;
+    });
+
+    // Если выбран конкретный участок — оставляем в списке только его
+    const displayedLots = selectedLotId
+      ? baseFiltered.filter(l => l.id === selectedLotId)
+      : baseFiltered;
+
+    // Обновляем строку статуса и кнопку возврата ко всем
+    const statsBar = document.getElementById("statsBar");
+    const mapBadge = document.getElementById("mapBadge");
+
+    if (selectedLotId && displayedLots.length) {
+      statsBar.innerHTML = `
+        <div class="stats">Выбран 1 объект</div>
+        <button class="reset-selection-btn" onclick="clearSelection()">← Показать все (${baseFiltered.length})</button>
+      `;
+      mapBadge.innerText = `Выбран: #${selectedLotId.toUpperCase()}`;
+    } else {
+      statsBar.innerHTML = `<div class="stats">Актуальных предложений: ${baseFiltered.length}</div>`;
+      mapBadge.innerText = "Нажмите на метку или «На карте»";
+    }
+
+    // Перерисовываем метки на карте (показываем все из фильтра, чтобы можно было переключаться прямо по карте)
+    if (geoCollection) {
+      geoCollection.removeAll();
+      placemarksById = {};
+    }
+
+    baseFiltered.forEach(lot => {
+      if (lot.center_coords && String(lot.center_coords).includes(",") && geoCollection) {
+        const [lat, lng] = String(lot.center_coords).split(",").map(s => parseFloat(s.trim()));
+        if (!isNaN(lat) && !isNaN(lng)) {
+          const isSelected = lot.id === selectedLotId;
+          const areaObj = formatArea(lot.area_sot);
+
+          // Подсвечиваем выбранную точку на карте золотисто-оранжевым маркером с подписью
+          const preset = isSelected
+            ? "islands#orangeStretchyIcon"
+            : (lot.segment === "izhs" ? "islands#emeraldCircleDotIcon" : "islands#nightCircleDotIcon");
+
+          const placemark = new ymaps.Placemark(
+            [lat, lng],
+            {
+              iconContent: isSelected ? `#${lot.id.toUpperCase()}` : "",
+              balloonContentHeader: `<b>${lot.title}</b>`,
+              balloonContentBody: `${areaObj.main} • <b>${formatPrice(lot.price_rub)}</b><br><small>${lot.district || ""}</small>`,
+              hintContent: `${lot.title} (${formatPrice(lot.price_rub)})`
+            },
+            {
+              preset: preset,
+              zIndex: isSelected ? 1000 : 100
+            }
+          );
+
+          // Клик по точке на самой карте: оставляет в списке только этот участок и открывает его карточку снизу
+          placemark.events.add("click", () => {
+            selectSingleLot(lot.id, true);
+          });
+
+          placemarksById[lot.id] = placemark;
+          geoCollection.add(placemark);
+        }
+      }
+    });
+
+    // Рендерим карточки под картой
+    const listEl = document.getElementById("list");
+    if (!displayedLots.length) {
+      listEl.innerHTML = `<div class="empty">По выбранным фильтрам участков пока нет.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    displayedLots.forEach(lot => {
+      let hasCoords = false;
+      if (lot.center_coords && String(lot.center_coords).includes(",")) {
+        const [lat, lng] = String(lot.center_coords).split(",").map(s => parseFloat(s.trim()));
+        if (!isNaN(lat) && !isNaN(lng)) hasCoords = true;
+      }
+
+      const isSelected = lot.id === selectedLotId;
+      const areaObj = formatArea(lot.area_sot);
+      const unitPrice = formatUnitPrice(lot.price_rub, lot.area_sot);
+
+      const card = document.createElement("div");
+      card.className = "slide-card" + (isSelected ? " selected-focus" : "");
+      card.innerHTML = `
+        <div class="slide-top">
+          <div class="badges">
+            <span class="badge ${lot.segment === "izhs" ? "seg-izhs" : "seg-comm"}">
+              ${lot.segment === "izhs" ? "ИЖС / Дом" : "Коммерция / Девелопмент"}
+            </span>
+            ${lot.district ? `<span class="badge dist">${lot.district}</span>` : ""}
+            ${lot.status === "booked" ? `<span class="badge booked">Бронь</span>` : ""}
+          </div>
+          <span class="lot-code">#${lot.id.toUpperCase()}</span>
+        </div>
+
+        <div class="title">${lot.title}</div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">Площадь</span>
+            <div class="kpi-value">${areaObj.main}</div>
+            ${areaObj.sub ? `<span class="kpi-sub">${areaObj.sub}</span>` : ""}
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Стоимость</span>
+            <div class="kpi-value price">${formatPrice(lot.price_rub)}</div>
+            ${unitPrice ? `<span class="kpi-sub">${unitPrice}</span>` : ""}
+          </div>
+        </div>
+
+        ${lot.description ? `<div class="desc">${lot.description}</div>` : ""}
+
+        <div class="specs">
+          ${lot.cadastral ? `<div class="spec-item"><span class="spec-key">Кадастр</span><span class="spec-val">${lot.cadastral}</span></div>` : ""}
+          ${lot.vri ? `<div class="spec-item"><span class="spec-key">Назначение</span><span class="spec-val">${lot.vri}</span></div>` : ""}
+          ${lot.communications ? `<div class="spec-item"><span class="spec-key">Сети</span><span class="spec-val">${lot.communications}</span></div>` : ""}
+        </div>
+
+        <div class="actions">
+          ${hasCoords
+            ? (isSelected
+                ? `<button class="btn btn-map active-pin" onclick="clearSelection()">← Все объекты</button>`
+                : `<button class="btn btn-map" onclick="selectSingleLot('${lot.id}', false)">📍 На карте</button>`)
+            : ""
+          }
+          <button class="btn btn-primary" onclick='requestPresentation(${JSON.stringify(lot).replace(/'/g, "&apos;")}, this)'>
+            📄 Получить презентацию
+          </button>
+        </div>
+      `;
+      listEl.appendChild(card);
+    });
+
+    // Автомасштаб карты, только если не выбран конкретный участок
+    if (!selectedLotId && ymap && geoCollection && geoCollection.getLength() > 0) {
+      if (geoCollection.getLength() === 1) {
+        ymap.setCenter(geoCollection.get(0).geometry.getCoordinates(), 14);
+      } else {
+        ymap.setBounds(geoCollection.getBounds(), { checkZoomRange: true, zoomMargin: 35 });
+      }
+    }
+  }
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeSegment = btn.dataset.seg;
+      selectedLotId = null;
+      render();
+    });
+  });
+
+  document.getElementById("districtFilter").addEventListener("change", e => {
+    activeDistrict = e.target.value;
+    selectedLotId = null;
+    render();
+  });
+
+  initYandexMaps().then(loadLots);
+</script>
+</body>
+</html>
